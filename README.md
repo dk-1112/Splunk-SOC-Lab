@@ -58,7 +58,46 @@ index=_internal group=thruput earliest=-24h
 | stats sum(kb) as total_kb by hostname
 | sort - total_kb
 ```
+### 4. Sourcetype Distribution Analysis
+**Objective:** Identify which log types dominate your system
 
+**Search Query:**
+```spl
+index=_internal earliest=-24h
+| stats count by sourcetype
+| top 10 sourcetype
+```
+
+**Use Case in SOC:** Identifies which systems/applications are generating the most logs. Helps prioritize monitoring.
+
+---
+
+### 5. System Comparison Report
+**Objective:** Compare event volume across different hosts
+
+**Search Query:**
+```spl
+index=_internal earliest=-24h
+| stats count by host
+| sort - count
+```
+
+**Use Case:** Detects which systems need more attention and monitoring resources.
+
+---
+
+### 6. Error Spike Detection
+**Objective:** Identify when error rates exceed baseline
+
+**Search Query:**
+```spl
+index=_internal earliest=-24h log_level=ERROR
+| stats count as error_count
+| eval baseline=100
+| eval alert=if(error_count > baseline, "HIGH", "NORMAL")
+```
+
+**Use Case in SOC:** Alerts when error rates spike, indicating potential incident or system failure.
 **Use Case in SOC:**
 - Detects unusual data transfers that may indicate breach
 - Identifies systems sending abnormal amounts of data

@@ -105,6 +105,58 @@ index=_internal earliest=-24h log_level=ERROR
 
 ---
 
+---
+
+# ADVANCED THREAT DETECTION PROJECTS
+
+## Project 7: Brute Force Attack Detection
+
+**Objective:** Identify users with excessive login attempts (potential hacker trying to guess passwords)
+
+**Severity:** HIGH - Brute force is #1 way hackers gain access
+
+**Search Query:**
+```spl
+index=_internal earliest=-7d
+| stats count as login_attempts by user
+| where login_attempts > 10
+| sort - login_attempts
+```
+
+**What It Detects:**
+- Users with 10+ login attempts = suspicious pattern
+- Normal user: 1-3 failed logins (forgot password)
+- Attacker: 100+ attempts/minute (automated brute force)
+
+**Real-World Impact:**
+- Detects compromised accounts early
+- Prevents unauthorized access
+- Reduces breach risk
+
+**SOC Response Playbook:**
+
+1. **Investigate:** Is this a real user?
+2. **Check time:** When did attempts happen?
+   - 9 AM (work hours) = lower risk
+   - 2 AM (night) = suspicious
+3. **Check IP:** Where did attempts come from?
+   - Internal office IP = probably forgot password
+   - External IP = probably attacker
+4. **Decision:**
+   - Legitimate: Reset password, notify user
+   - Suspicious: Lock account immediately, escalate
+
+**Results:**
+- Found 2 users with elevated attempts
+- Status: Normal (system users, not security threat)
+- Next: Monitor daily for real attacks
+
+**Screenshot:**
+<img width="3795" height="578" alt="image" src="https://github.com/user-attachments/assets/488d1a02-274d-4c74-be77-90603160e769" />
+
+
+---
+
 ## Dashboard Created
 **Name:** Security Monitoring - Daily
 
